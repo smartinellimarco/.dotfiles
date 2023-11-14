@@ -25,8 +25,6 @@ vim.o.completeopt = 'menuone,noselect'
 vim.o.clipboard = 'unnamedplus'
 vim.o.wrap = false
 vim.o.undofile = true
-vim.o.cmdheight = 0
-vim.o.laststatus = 0
 vim.o.signcolumn = 'yes:2'
 vim.o.splitright = true
 
