@@ -11,7 +11,6 @@ vim.o.incsearch = true                    -- Search incrementally
 vim.o.ignorecase = true                   -- Case insensitive search
 vim.o.smartcase = true                    -- Unless
 vim.o.wildmode = 'list:longest'           -- TODO: review
-vim.o.completeopt = 'menuone,noselect'    -- TODO: review
 vim.o.clipboard = 'unnamedplus'           -- Enable OS clipboard
 vim.o.wrap = false                        -- Do not wrap lines
 vim.o.undofile = true                     -- Persist the undo history
