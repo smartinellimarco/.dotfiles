@@ -44,6 +44,12 @@ function M.config(_, _)
 
   -- Setup 'cmp'
   cmp.setup({
+    completion = {
+      -- menu: Show popup menu for completions
+      -- menuone: Use popup menu for single matches
+      -- noselect: Don't select a match in the menu
+      completeopt = 'menu,menuone,noselect'
+    },
     formatting = {
       format = lspkind.cmp_format() -- Add icons to completion items
     },
@@ -64,6 +70,7 @@ function M.config(_, _)
       end
     },
     mapping = cmp.mapping.preset.insert({
+      -- If no item is selected, do not auto-select the first one on '<CR>'
       ['<CR>'] = cmp.mapping.confirm({ select = false }),
       ['<C-u>'] = cmp.mapping.scroll_docs(-4),
       ['<C-d>'] = cmp.mapping.scroll_docs(4),
