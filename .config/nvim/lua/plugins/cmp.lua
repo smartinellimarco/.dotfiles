@@ -9,9 +9,6 @@ M.dependencies = {
   -- Snippet collection (vscode)
   { 'rafamadriz/friendly-snippets' },
 
-  -- Tabout functionality
-  { 'abecodes/tabout.nvim' },
-
   -- Icons for the menu
   { 'onsails/lspkind.nvim' },
 
@@ -74,9 +71,6 @@ function M.config(_, _)
       ['<S-Tab>'] = cmp_action.luasnip_shift_supertab() -- TODO: review
     })
   })
-
-  -- Ensure that the 'treesitter' and 'cmp' plugins are set up before configuring 'tabout'.
-  require('tabout').setup()
 end
 
 return M
