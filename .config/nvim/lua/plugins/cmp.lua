@@ -53,9 +53,9 @@ function M.config(_, _)
     },
     sources = {
       { name = 'nvim_lsp' },
+      { name = 'buffer' },
       { name = 'luasnip' },
       { name = 'nvim_lua' },
-      { name = 'buffer' },
       { name = 'path' },
     },
     snippet = {
