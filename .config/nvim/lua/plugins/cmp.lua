@@ -44,12 +44,6 @@ function M.config(_, _)
 
   -- Setup 'cmp'
   cmp.setup({
-    completion = {
-      -- menu: Show popup menu for completions
-      -- menuone: Use popup menu for single matches
-      -- noselect: Don't select a match in the menu
-      completeopt = 'menu,menuone,noselect'
-    },
     formatting = {
       format = lspkind.cmp_format() -- Add icons to completion items
     },
