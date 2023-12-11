@@ -1,10 +1,8 @@
 local M = {}
 
 function M.on_attach(client, bufnr)
-  -- Enable completion triggered by <c-x><c-o>
-  vim.bo[bufnr].omnifunc = vim.lsp.omnifunc()
-
-  -- TODO: set kind icons
+  -- TODO: set kind icons from the plugin source
+  -- TODO: refactor this file
   -- Set keymaps only when an LSP attaches
   vim.keymap.set('n', 'K', vim.lsp.buf.hover, { buffer = bufnr })
   vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { buffer = bufnr })
