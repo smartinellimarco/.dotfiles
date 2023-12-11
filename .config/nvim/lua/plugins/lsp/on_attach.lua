@@ -19,6 +19,27 @@ function M.on_attach(client, bufnr)
   vim.keymap.set('n', ']d', vim.diagnostic.goto_next, { buffer = bufnr })
   vim.keymap.set('i', '<C-s>', vim.lsp.buf.signature_help, { buffer = bufnr })
 
+
+  -- Highlight word under cursor if that capability is supported
+  if client.supports_method('textDocument/documentHighlight') then
+    vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
+      callback = function()
+        vim.lsp.buf.clear_references()
+      end
+    })
+    vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
+      callback = function()
+        -- TODO: if len highlights > 1
+        print(vim.lsp.buf.document_highlight())
+      end
+    })
+  end
+
+  -- Exclude the 'semanticTokensProvider' capability provided by the LSP server
+  -- from Neovim's client to prevent conflicts with treesitter semantic highlights.
+  -- Even though both provide highlights, treesitter works better in most scenarios.
+  client.server_capabilities.semanticTokensProvider = nil
+
   -- Disable sign column icons
   vim.diagnostic.config({
     signs = false,
