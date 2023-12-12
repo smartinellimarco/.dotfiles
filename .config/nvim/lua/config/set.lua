@@ -1,7 +1,9 @@
+--TODO: review when cmp is deprecated
 -- Choose leader
 vim.g.mapleader = ' '
 
 -- Configs
+vim.o.cursorline = true                       -- Highlight cursorline and line number
 vim.o.updatetime = 500                        -- Timeout for CursorHold and swap files
 vim.o.mouse = ''                              -- Disable mouse
 vim.o.scrolloff = 0                           -- No scrolling offset
