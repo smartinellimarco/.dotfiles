@@ -3,6 +3,9 @@
 local M = {}
 
 function M.on_attach(client, bufnr)
+  -- See ':h lsp' for more information about default options set
+  -- by the LSP client.
+
   -- Set keymaps only when an LSP attaches
   vim.keymap.set('n', 'K', vim.lsp.buf.hover, { buffer = bufnr })
   vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { buffer = bufnr })
@@ -11,9 +14,9 @@ function M.on_attach(client, bufnr)
   vim.keymap.set('n', 'go', vim.lsp.buf.type_definition, { buffer = bufnr })
   vim.keymap.set('n', 'gr', vim.lsp.buf.references, { buffer = bufnr })
   vim.keymap.set('n', 'gs', vim.lsp.buf.signature_help, { buffer = bufnr })
-  vim.keymap.set('n', '<F2>', vim.lsp.buf.rename, { buffer = bufnr })
-  vim.keymap.set({ 'n', 'x' }, '<F3>', function() vim.lsp.buf.format({ async = true }) end, { buffer = bufnr })
-  vim.keymap.set('n', '<F4>', vim.lsp.buf.code_action, { buffer = bufnr })
+  vim.keymap.set('n', '<leader>r', vim.lsp.buf.rename, { buffer = bufnr })
+  vim.keymap.set({ 'n', 'x' }, '<leader>i', function() vim.lsp.buf.format({ async = true }) end, { buffer = bufnr })
+  vim.keymap.set('n', '<leader>c', vim.lsp.buf.code_action, { buffer = bufnr })
   vim.keymap.set('n', 'gl', vim.diagnostic.open_float, { buffer = bufnr })
   vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, { buffer = bufnr })
   vim.keymap.set('n', ']d', vim.diagnostic.goto_next, { buffer = bufnr })
