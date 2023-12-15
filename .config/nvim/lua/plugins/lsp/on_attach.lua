@@ -1,6 +1,5 @@
--- TODO: set kind icons from the plugin source
--- TODO: refactor this file
--- TODO: add aditional text actions https://www.reddit.com/r/neovim/comments/mn8ipa/lsp_add_missing_imports_on_complete_using_the/
+-- TODO: expand snippet using vim native api
+-- TODO: split this file into different modules
 local M = {}
 
 function M.on_attach(client, bufnr)
@@ -48,6 +47,9 @@ function M.on_attach(client, bufnr)
       spacing = 0,
     },
   })
+
+  -- Set icons for completions
+  require('plugins.lsp.kind').setup()
 end
 
 return M.on_attach
