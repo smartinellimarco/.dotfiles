@@ -39,11 +39,6 @@ function M.on_attach(client, bufnr)
     })
   end
 
-  -- Exclude the 'semanticTokensProvider' capability provided by the LSP server
-  -- from Neovim's client to prevent conflicts with treesitter semantic highlights.
-  -- Even though both provide highlights, treesitter works better in most scenarios.
-  client.server_capabilities.semanticTokensProvider = nil
-
   -- Disable sign column icons
   vim.diagnostic.config({
     signs = false,
