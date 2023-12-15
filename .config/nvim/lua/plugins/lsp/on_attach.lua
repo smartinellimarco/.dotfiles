@@ -23,14 +23,16 @@ function M.on_attach(client, bufnr)
   vim.keymap.set('i', '<C-s>', vim.lsp.buf.signature_help, { buffer = bufnr })
 
   -- Highlight word under cursor if that capability is supported
+  -- TODO: missing augroup
   if client.server_capabilities.documentHighlightProvider then
     vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-      buffer=bufnr,
+      buffer = bufnr,
       callback = function()
         print(vim.lsp.buf.document_highlight())
       end
     })
     vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
+      buffer = bufnr,
       callback = function()
         vim.lsp.buf.clear_references()
       end
