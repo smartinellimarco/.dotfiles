@@ -69,26 +69,24 @@ function M.config(_, _)
       ['<CR>'] = cmp.mapping.confirm({ select = false }),
       ['<C-u>'] = cmp.mapping.scroll_docs(-4),
       ['<C-d>'] = cmp.mapping.scroll_docs(4),
+
+      -- Do not fallback to disable i_CTRL-N and i_CTRL-P
       ['<C-n>'] = cmp.mapping(
-        function(fallback)
+        function(_)
           if cmp.visible() then
             -- Do not replace word under cursor
             cmp.select_next_item({ behavior = cmp.SelectBehavior.Select })
           elseif luasnip.expand_or_locally_jumpable() then
             luasnip.expand_or_jump()
-          else
-            fallback()
           end
         end, { 'i', 's' }),
       ['<C-p>'] = cmp.mapping(
-        function(fallback)
+        function(_)
           if cmp.visible() then
             -- Do not replace word under cursor
             cmp.select_prev_item({ behavior = cmp.SelectBehavior.Select })
           elseif luasnip.locally_jumpable(-1) then
             luasnip.jump(-1)
-          else
-            fallback()
           end
         end, { 'i', 's' }),
       ['<C-e>'] = cmp.mapping.abort(),
