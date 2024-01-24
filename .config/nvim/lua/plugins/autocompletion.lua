@@ -39,6 +39,9 @@ function M.config(_, _)
 
   -- Setup 'cmp'
   cmp.setup({
+    performance = {
+      max_view_entries = 10
+    },
     completion = {
       completeopt = 'menu,menuone,noinsert' -- Only affects nvim-cmp
     },
