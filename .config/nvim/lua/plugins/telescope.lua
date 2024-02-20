@@ -35,6 +35,8 @@ function M.config(_, opts)
           ['<C-u>'] = actions.preview_scrolling_up,
           ['<C-d>'] = actions.preview_scrolling_down,
           ['<C-w>'] = { '<c-s-w>', type = 'command' }, -- Delete word
+
+          ["<C-q>"] = actions.send_to_qflist + actions.open_qflist,
         }
       }
     }
