@@ -45,13 +45,13 @@ M.opts = {
           else
             return 'Recording @' .. register
           end
-        end
+        end,
       },
       { 'copilot' },
-      { 'encoding' }
+      { 'encoding' },
     },
     lualine_y = { 'progress' },
-    lualine_z = { 'location' }
+    lualine_z = { 'location' },
   },
   extensions = {
     'oil',
@@ -61,32 +61,32 @@ M.opts = {
         lualine_a = {
           function()
             return 'Plugins'
-          end
-        }
+          end,
+        },
       },
-      filetypes = { 'lazy' }
+      filetypes = { 'lazy' },
     },
     {
       sections = {
         lualine_a = {
           function()
             return 'LSPs'
-          end
-        }
+          end,
+        },
       },
-      filetypes = { 'mason' }
+      filetypes = { 'mason' },
     },
     {
       sections = {
         lualine_a = {
           function()
             return 'Telescope'
-          end
-        }
+          end,
+        },
       },
-      filetypes = { 'TelescopePrompt' }
-    }
-  }
+      filetypes = { 'TelescopePrompt' },
+    },
+  },
 }
 
 function M.config(_, opts)
