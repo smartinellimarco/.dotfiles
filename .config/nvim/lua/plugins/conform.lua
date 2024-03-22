@@ -4,7 +4,6 @@ M.event = { 'BufReadPre', 'BufNewFile' }
 M.opts = {
   formatters_by_ft = {
     lua = { 'stylua' },
-    python = { 'isort', 'black' },
   },
 }
 
