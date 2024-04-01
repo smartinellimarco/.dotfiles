@@ -40,6 +40,11 @@ function M.config(_, _)
 
   -- Setup 'cmp'
   cmp.setup({
+    view = {
+      entries = {
+        follow_cursor = true,
+      },
+    },
     performance = {
       max_view_entries = 5,
     },
