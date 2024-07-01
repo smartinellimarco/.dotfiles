@@ -1,3 +1,5 @@
+-- TODO: split vertical for help
+
 -- Choose leader
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
@@ -30,7 +32,9 @@ vim.o.scrolloff = 0
 vim.o.hlsearch = false
 
 -- Close window with <C-c>
-vim.keymap.set('n', '<C-c>', '<cmd>close<CR>')
+vim.keymap.set('n', '<C-c>', function()
+  vim.api.nvim_win_close(0, false)
+end)
 
 -- Preview substitutions live
 vim.o.incsearch = true
