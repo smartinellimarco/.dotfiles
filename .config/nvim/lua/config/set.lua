@@ -26,11 +26,8 @@ vim.o.mouse = ''
 -- No scrolling offset
 vim.o.scrolloff = 0
 
--- Highlight search results
-vim.o.hlsearch = true
-
--- Clear on pressing <Esc> in normal mode
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+-- Do not highlight search results
+vim.o.hlsearch = false
 
 -- Close window with <C-c>
 vim.keymap.set('n', '<C-c>', '<cmd>close<CR>')
