@@ -26,6 +26,7 @@ function M.config()
       },
     },
     defaults = {
+      wrap_results = true,
       default_mappings = {
         i = {
           ['<Esc>'] = actions.close,
@@ -50,11 +51,12 @@ function M.config()
 
   telescope.load_extension('fzf')
 
-  -- Show line numbers in the preview
+  -- Set options to the preview
   vim.api.nvim_create_autocmd('User', {
     pattern = 'TelescopePreviewerLoaded',
     callback = function()
       vim.opt_local.number = true
+      vim.opt_local.wrap = true
     end,
   })
 
