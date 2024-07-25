@@ -60,8 +60,8 @@ function M.config()
     end,
   })
 
-  vim.keymap.set('n', '<leader>e', builtin.find_files, {})
-  vim.keymap.set('n', '<leader>f', builtin.live_grep, {})
+  vim.keymap.set('n', '<leader>e', builtin.find_files)
+  vim.keymap.set('n', '<leader>f', builtin.live_grep)
 end
 
 return M
