@@ -60,7 +60,7 @@ dependencies=(
   antidote     
   yadm        
   neovim   
-  gpg     
+  # openssl
 )
 
 # Casks
