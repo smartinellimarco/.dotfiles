@@ -24,7 +24,7 @@ bindkey "^f" forward-word
 bindkey "^b" backward-word
 
 # Remove '/' from wordchars to be able to navigate directories
-WORDCHARS='*?_-.[]~=&;!#$%^(){}<>'
+WORDCHARS=${WORDCHARS//\//}
 
 # History configuration
 HISTFILE="$HOME/.zsh_history"
