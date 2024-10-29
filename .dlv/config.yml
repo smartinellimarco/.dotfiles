@@ -12,25 +12,17 @@ source-list-line-count: 25
 tab: "⇥ "
 highlight: true
 
-# Provided aliases will be added to the default aliases for a given command.
-aliases:
-  ls: ["ll"]
-
-# Maximum number of elements loaded from an array.
+# Data display limits
 max-array-values: 64
-
-# Maximum loaded string length.
 max-string-len: 4096
-
-# Output evaluation.
 max-variable-recurse: 5
 show-hex-dump: true
 show-locals-on-backtrace: true
 
-# Syntax flavor of assembly (intel, gnu, go).
+# Assembly settings
 disassemble-flavor: intel
 
-# List of directories to use when searching for separate debug info files.
+# Debug info
 debug-info-directories: ["/usr/lib/debug/.build-id"]
 
 # Search settings
