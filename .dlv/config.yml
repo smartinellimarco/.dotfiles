@@ -24,9 +24,21 @@ max-string-len: 4096
 
 # Output evaluation.
 max-variable-recurse: 5
+show-hex-dump: true
+show-locals-on-backtrace: true
 
 # Syntax flavor of assembly (intel, gnu, go).
 disassemble-flavor: intel
 
 # List of directories to use when searching for separate debug info files.
 debug-info-directories: ["/usr/lib/debug/.build-id"]
+
+# Search settings
+case-insensitive-search: true
+
+# Terminal settings
+terminal-width: 120
+
+# Command history
+history-file: "~/.delve_history"
+history-limit: 1000
