@@ -1,3 +1,8 @@
+-- TODO: only keep one col for / ? and :
+-- TODO: customize snippet movement like with luasnip (-- Do not fallback in order to disable i_CTRL-N and i_CTRL-P)
+-- TODO: lualine blinking
+-- TODO: enable align_to when release comes out
+
 local M = { 'saghen/blink.cmp' }
 
 M.version = '*'
@@ -8,9 +13,8 @@ M.opts = {
     menu = {
       border = 'rounded',
       draw = {
-        -- TODO: enable when release comes out
         -- align_to = 'cursor',
-        columns = {
+        columns = { -- Imitate 'nvim-cmp'
           { 'label' },
           { 'kind_icon', 'kind', gap = 1 },
           { 'label_description' },
