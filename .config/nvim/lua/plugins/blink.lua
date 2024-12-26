@@ -25,11 +25,10 @@ M.opts = {
   },
   keymap = {
     preset = 'none',
+
     ['<C-f>'] = { 'accept' },
-    -- Do not fallback in order to disable i_CTRL-N and i_CTRL-P
-    -- TODO: customize snippet forward and backward
-    ['<C-p>'] = { 'snippet_forward', 'select_prev' },
-    ['<C-n>'] = { 'snippet_backward', 'select_next' },
+    ['<C-p>'] = { 'select_prev' },
+    ['<C-n>'] = { 'select_next' },
     ['<C-u>'] = { 'scroll_documentation_up' },
     ['<C-d>'] = { 'scroll_documentation_down' },
     ['<C-e>'] = { 'cancel' },
