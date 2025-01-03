@@ -6,7 +6,7 @@
 local M = { 'saghen/blink.cmp' }
 
 M.version = '*'
-M.event = 'InsertEnter'
+M.event = { 'InsertEnter', 'CmdlineEnter' }
 M.dependencies = 'rafamadriz/friendly-snippets'
 M.opts = {
   completion = {
