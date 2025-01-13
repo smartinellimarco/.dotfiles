@@ -1,4 +1,15 @@
-theme='no-clown-fiesta'
+# TODO List:
+# - Configure LSPs and formatters
+# - Implement preselection of completion first item
+# - Debug completion not displaying correctly
+# - Review completion settings:
+#   - Preview insert behavior
+#   - Trigger length configuration
+#   - Replace functionality
+# - Evaluate popup border theming
+# - Fix non-functioning Alt keymaps
+
+theme = "catppuccin_mocha"
 
 [editor]
 mouse=false
@@ -54,5 +65,3 @@ S-tab = "move_parent_node_start"
 [keys.select]
 tab = "extend_parent_node_end"
 S-tab = "extend_parent_node_start"
-
-# TODO: alt keymaps do not work
