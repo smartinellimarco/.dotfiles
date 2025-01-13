@@ -12,25 +12,38 @@
 theme = "catppuccin_mocha"
 
 [editor]
-mouse=false
-middle-click-paste=false
-line-number='relative'
-cursorline=true
-auto-format=false
-# TODO: preselect completion first item
-completion-timeout=5 # TODO: completion not showing
-preview-completion-insert=false # TODO: review
-completion-trigger-len=2 # TODO: review
-completion-replace=true # TODO: review
-color-modes=true
-popup-border='all' # TODO: review
+# mouse = true
+# middle-click-paste = false
+line-number = "relative"
+cursorline = true
+# auto-format = false
+# completion-timeout = 5
+# completion-trigger-len = 2
+# completion-replace = true
+# preview-completion-insert = false
+# color-modes = true
+# popup-border = "all"
+jump-label-alphabet =	"asdfghjklqwertyuiopzxcvbnm" # TODO: optimize for qwerty
 
 [editor.statusline]
-left = ["mode", "file-name", "version-control", "spacer","file-modification-indicator" ]
-right = ["spinner","spacer","diagnostics","workspace-diagnostics","position-percentage", "position"]
-mode.normal = "NORMAL"
-mode.insert = "INSERT"
-mode.select = "SELECT"
+left = [
+    "mode",
+    "file-name",
+    "version-control",
+    "spacer",
+    "file-modification-indicator"
+]
+right = [
+    "spinner",
+    "spacer",
+    "diagnostics",
+    "workspace-diagnostics",
+    "position-percentage",
+    "position"
+]
+# mode.normal = "NORMAL"
+# mode.insert = "INSERT"
+# mode.select = "SELECT"
 
 [editor.lsp]
 display-signature-help-docs = false
