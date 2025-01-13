@@ -25,20 +25,20 @@ mode.select = "SELECT"
 display-signature-help-docs = false
 
 [editor.cursor-shape]
-insert="bar"
+insert = "bar"
 
 [editor.file-picker]
 hidden = false
 
 [editor.indent-guides]
-render= true
-character = '┊'
+render = true
+character = "┊"
 
 [editor.gutters]
-layout=['diff','spacer','line-numbers','spacer']
+layout = ["diff", "spacer", "line-numbers", "spacer"]
 
 [editor.gutters.line-numbers]
-min-width=1
+min-width = 1
 
 [editor.smart-tab]
 supersede-menu = true
