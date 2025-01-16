@@ -77,7 +77,6 @@ S-tab = "move_parent_node_start"
 
 [keys.insert]
 S-tab = "move_parent_node_start"
-"C-c" = "normal_mode"
 
 [keys.select]
 tab = "extend_parent_node_end"
