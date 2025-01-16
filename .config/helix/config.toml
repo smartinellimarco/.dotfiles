@@ -1,4 +1,8 @@
 # TODO List:
+# - jump to next textobject like neovim. eg mi( mi", 
+# - autoformat no anda con algunos lsp nose pq
+# - Accept completion ctrl f or something
+# - CLSP server for snippets
 # - Configure LSPs and formatters
 # - Implement preselection of completion first item
 # - Debug completion not displaying correctly
@@ -16,12 +20,9 @@ theme = "tokyonight"
 # middle-click-paste = false
 line-number = "relative"
 cursorline = true
-# auto-format = false
-# completion-timeout = 5
-# completion-trigger-len = 2
-# completion-replace = true
-# preview-completion-insert = false
-# color-modes = true
+completion-timeout = 5
+completion-replace = true
+color-modes = true
 # popup-border = "all"
 jump-label-alphabet =	"asdfghjklqwertyuiopzxcvbnm" # TODO: optimize for qwerty
 end-of-line-diagnostics = "disable"
@@ -60,7 +61,6 @@ hidden = false
 
 [editor.indent-guides]
 render = true
-character = "┊"
 
 [editor.gutters]
 layout = ["diff", "spacer", "line-numbers", "spacer"]
