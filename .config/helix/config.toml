@@ -24,6 +24,7 @@ cursorline = true
 # color-modes = true
 # popup-border = "all"
 jump-label-alphabet =	"asdfghjklqwertyuiopzxcvbnm" # TODO: optimize for qwerty
+end-of-line-diagnostics = "disable"
 
 [editor.statusline]
 left = [
@@ -46,7 +47,10 @@ right = [
 # mode.select = "SELECT"
 
 [editor.lsp]
-display-signature-help-docs = false
+display-signature-help-docs = true
+
+[editor.inline-diagnostics]
+cursor-line = "hint"
 
 [editor.cursor-shape]
 insert = "bar"
