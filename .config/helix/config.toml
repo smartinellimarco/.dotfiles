@@ -9,7 +9,7 @@
 # - Evaluate popup border theming
 # - Fix non-functioning Alt keymaps
 
-theme = "catppuccin_mocha"
+theme = "tokyonight"
 
 [editor]
 # mouse = true
