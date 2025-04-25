@@ -30,7 +30,7 @@ This script only installs the missing ones.
 | nvim-telescope | ripgrep, make, clang/gcc, fd |
 | nvim-treesitter | tar, curl, ~~git~~, cc/gcc/clang/cl/zig |
 | formatters | prettierd, stylua, gofumpt |
-| LSPs | rust-analyzer, typescript-language-server, bash-language-server, gopls, terraform-ls, marksman, dockerfile-language-server, ruff, pyright, lua-language-server, vscode-langservers-extracted, yaml-language-server |
+| LSPs | haskell-language-server, rust-analyzer, typescript-language-server, bash-language-server, gopls, terraform-ls, marksman, dockerfile-language-server, ruff, pyright, lua-language-server, vscode-langservers-extracted, yaml-language-server |
 
 ```
 TODO: add taplo
@@ -52,6 +52,7 @@ dependencies=(
   prettierd
   stylua
   gofumpt
+  haskell-language-server
   rust-analyzer
   typescript-language-server
   bash-language-server
