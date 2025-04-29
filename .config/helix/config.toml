@@ -28,9 +28,10 @@ line-number = "relative"
 cursorline = true
 completion-timeout = 5
 completion-replace = true
+preview-completion-insert = false
 color-modes = true
 popup-border = "all"
-jump-label-alphabet =	"asdfghjklqwertyuiopzxcvbnm" # TODO: optimize for qwerty
+jump-label-alphabet = "asdfghjkltyperwquiozxcvbnm"
 end-of-line-diagnostics = "disable"
 
 [editor.statusline]
@@ -51,7 +52,8 @@ right = [
 ]
 
 [editor.lsp]
-display-signature-help-docs = true
+display-signature-help-docs = false
+display-inlay-hints = true
 
 [editor.inline-diagnostics]
 cursor-line = "hint"
@@ -64,6 +66,7 @@ hidden = false
 
 [editor.indent-guides]
 render = true
+character = "┊" 
 
 [editor.gutters]
 layout = ["diff", "spacer", "line-numbers", "spacer"]
