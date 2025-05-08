@@ -44,7 +44,9 @@ vim.o.ignorecase = true
 vim.o.smartcase = true
 
 -- Enable OS clipboard
-vim.o.clipboard = 'unnamedplus'
+vim.schedule(function()
+  vim.o.clipboard = 'unnamedplus'
+end)
 
 -- Persist the undo history
 vim.o.undofile = true
