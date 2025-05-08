@@ -20,7 +20,10 @@ vim.o.cursorline = true
 vim.o.updatetime = 250
 
 -- Decrease mapped sequence wait time
-vim.opt.timeoutlen = 500
+vim.opt.timeoutlen = 300
+
+-- Offer solutions instead of errors
+vim.opt.confirm = true
 
 -- Disable mouse
 vim.o.mouse = ''
