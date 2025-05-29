@@ -18,7 +18,7 @@ language-servers = [ "scls", "pylsp", "ruff" ]
 
 [[language]]
 name = "hcl"
-language-servers = [ "scls" ]
+language-servers = [ "terraform-ls", "scls" ]
 
 [[language]]
 name = "toml"
