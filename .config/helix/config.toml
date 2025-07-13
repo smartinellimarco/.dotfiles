@@ -42,7 +42,7 @@ right = [
 
 [editor.lsp]
 display-signature-help-docs = false
-display-inlay-hints = true
+display-inlay-hints = false
 
 [editor.inline-diagnostics]
 cursor-line = "hint"
