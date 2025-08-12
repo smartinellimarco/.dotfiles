@@ -10,7 +10,7 @@
 # Use 'yadm' as diff provider
 # auto-format not working with ruff
 
-theme = "kanagawa-dragon"
+theme = "gruvbox_material_dark_hard"
 
 [editor]
 line-number = "relative"
