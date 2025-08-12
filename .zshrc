@@ -7,7 +7,7 @@ fi
 export EDITOR=hx
 
 # Load Homebrew formulae completions into FPATH
-FPATH="$HOMEBREW_PREFIX/share/zsh/site-functions:${FPATH}"
+fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
 
 # TODO: https://github.com/ohmyzsh/ohmyzsh/issues/12762
 # Case insensitive completion and subword completion
