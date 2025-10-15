@@ -1,8 +1,7 @@
-# https://github.com/ghostty-org/ghostty/pull/2818
 # https://github.com/ghostty-org/ghostty/issues/1392
 # Config open and config reload? combine with helix?
+# Create PR for theme
 # Options
-theme = gruvbox-material-dark-hard
 font-size = 11
 macos-icon = blueprint
 confirm-close-surface = false
