@@ -1,6 +1,4 @@
-# https://github.com/efugier/smartcat
 # follow cursor?
-# https://github.com/wildestwest/dotfiles/blob/main/helix/config.toml
 # https://github.com/helix-editor/helix/pull/12204
 # https://github.com/helix-editor/helix/pull/13870
 # https://github.com/helix-editor/helix/issues/5990
@@ -10,7 +8,7 @@
 # Use 'yadm' as diff provider
 # auto-format not working with ruff
 
-theme = "gruvbox_material_dark_hard"
+theme = "zed_onedark"
 
 [editor]
 line-number = "relative"
