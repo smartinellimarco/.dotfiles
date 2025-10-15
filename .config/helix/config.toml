@@ -46,10 +46,6 @@ right = [
     "position"
 ]
 
-[editor.lsp]
-display-signature-help-docs = false
-display-inlay-hints = false
-
 [editor.cursor-shape]
 insert = "bar"
 
