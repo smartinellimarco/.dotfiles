@@ -22,6 +22,7 @@ default-line-ending = "lf"
 trim-final-newlines = true
 trim-trailing-whitespace = true
 rainbow-brackets = true
+end-of-line-diagnostics = "hint"
 
 [editor.soft-wrap]
 enable = true
@@ -58,6 +59,9 @@ hidden = false
 [editor.indent-guides]
 render = true
 skip-levels = 1
+
+[editor.inline-diagnostics]
+cursor-line = "warning"
 
 [editor.word-completion]
 enable = true
