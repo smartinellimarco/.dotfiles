@@ -27,7 +27,8 @@ brew "tree"
 # TODO: yaak/nexus?
 
 # Containers
-# TODO: cask "container"
+cask "container"
+
 brew "docker"
 brew "docker-compose"
 brew "docker-buildx"
