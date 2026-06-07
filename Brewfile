@@ -65,6 +65,10 @@ brew "protoc-gen-go"
 brew "rustup"
 brew "rust-analyzer"
 
+# Zig
+brew zig
+brew zls
+
 # Python
 brew "uv"
 brew "ruff"
@@ -86,6 +90,8 @@ brew "jdtls"
 
 # Lua
 # TODO: lua interpreter or manager
+brew "lua"
+brew "luau"
 brew "luarocks"
 brew "lua-language-server"
 
