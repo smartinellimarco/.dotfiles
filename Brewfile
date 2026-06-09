@@ -14,7 +14,10 @@ brew "bash-language-server"
 brew "yadm"
 
 # Editor
-brew "helix", args: ["HEAD"]
+brew "neovim"
+brew "tree-sitter-cli"
+brew "ripgrep"
+brew "fd"
 
 # Terminal emulator
 cask "ghostty"
@@ -93,6 +96,7 @@ brew "lua"
 brew "luau"
 brew "luarocks"
 brew "lua-language-server"
+brew "stylua"
 
 # Markdown
 brew "marksman"
