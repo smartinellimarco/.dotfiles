@@ -113,7 +113,6 @@ vim.pack.add({
   gh('stevearc/conform.nvim'),
 
   -- LSP
-  gh('b0o/schemastore.nvim'),
   gh('neovim/nvim-lspconfig'),
   gh('folke/lazydev.nvim'),
   gh('RRethy/vim-illuminate'),
@@ -506,7 +505,6 @@ do
       typescript = { 'prettierd' },
       typescriptreact = { 'prettierd' },
       lua = { 'stylua' },
-      go = { 'gofumpt' },
     },
   })
   vim.keymap.set({ 'n', 'x' }, 'gq', function()
@@ -525,9 +523,11 @@ local servers = {
   'bashls',
   'gopls',
   'terraformls',
-  'marksman',
-  'docker_compose_language_service',
-  'clangd',
+  'rumdl',
+  'docker_language_server',
+  'texlab',
+  'zls',
+  'just',
   'ruff',
   'ty',
   'lua_ls',
@@ -539,5 +539,3 @@ vim.lsp.config('*', {
   capabilities = require('blink.cmp').get_lsp_capabilities(),
 })
 vim.lsp.enable(servers)
-
--- vim: ts=2 sts=2 sw=2 et
