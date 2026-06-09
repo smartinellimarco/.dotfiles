@@ -376,6 +376,11 @@ do
   vim.keymap.set('n', 'gri', builtin.lsp_implementations)
   vim.keymap.set('n', 'grt', builtin.lsp_type_definitions)
   vim.keymap.set('n', 'gO', builtin.lsp_document_symbols)
+  vim.api.nvim_create_autocmd('LspAttach', {
+    callback = function(ev)
+      vim.keymap.set('n', '<C-]>', builtin.lsp_definitions, { buffer = ev.buf })
+    end,
+  })
 end
 
 -- Treesitter (parsers via tree-sitter-manager.nvim)
