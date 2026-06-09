@@ -29,9 +29,10 @@ brew "tree"
 
 # TODO: yaak/nexus?
 
-# Containers
-cask "container"
+# Container
+brew "container"
 
+# Docker
 brew "docker"
 brew "docker-compose"
 brew "docker-buildx"
@@ -69,8 +70,8 @@ brew "rustup"
 brew "rust-analyzer"
 
 # Zig
-brew zig
-brew zls
+brew "zigup"
+brew "zls"
 
 # Python
 brew "uv"
