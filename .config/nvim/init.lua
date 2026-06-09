@@ -258,14 +258,8 @@ require('lualine').setup({
       {
         'filename',
         path = 1,
-        fmt = function(filename)
-          local filetype = vim.bo.filetype
-          if filetype == 'oil' then
-            return require('oil').get_current_dir()
-          elseif filetype == 'TelescopePrompt' then
-            return 'telescope'
-          end
-          return filename
+        fmt = function(name)
+          return vim.bo.filetype == 'TelescopePrompt' and 'telescope' or name
         end,
       },
     },
@@ -450,6 +444,9 @@ require('lazydev').setup({
 require('illuminate').configure({
   providers = { 'lsp', 'treesitter', 'regex' },
   delay = 100,
+  filetypes_denylist = {
+    'oil',
+  },
 })
 
 -- Blink completion
