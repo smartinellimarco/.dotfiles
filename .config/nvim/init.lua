@@ -520,6 +520,7 @@ local servers = {
   'lua_ls',
   'jsonls',
   'yamlls',
+  'tombi',
 }
 
 vim.lsp.config('*', {
