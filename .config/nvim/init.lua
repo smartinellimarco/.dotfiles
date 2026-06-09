@@ -63,9 +63,7 @@ vim.api.nvim_create_autocmd('VimEnter', {
   end,
 })
 
--- ============================================================
--- PLUGINS (vim.pack)
--- ============================================================
+-- plugins (vim.pack)
 
 local gh = function(repo)
   return 'https://github.com/' .. repo
@@ -130,9 +128,7 @@ vim.pack.add({
   gh('RRethy/vim-illuminate'),
 })
 
--- ============================================================
--- COLORSCHEME
--- ============================================================
+-- colorscheme
 
 require('nord').setup({
   borders = true,
@@ -157,9 +153,7 @@ require('nord').setup({
 })
 vim.cmd.colorscheme('nord')
 
--- ============================================================
--- PLUGIN SETUP
--- ============================================================
+-- plugin setup
 
 require('nvim-autopairs').setup({
   check_ts = true,
@@ -500,9 +494,7 @@ do
   end)
 end
 
--- ============================================================
--- LSP
--- ============================================================
+-- lsp
 
 -- Per-server overrides live in ~/.config/nvim/after/lsp/<name>.lua
 local servers = {
