@@ -1,6 +1,6 @@
 # Taps
-tap "hashicorp/tap"
-tap "terror/tap"
+tap "hashicorp/tap", trusted: true
+tap "terror/tap", trusted: true
 
 # Github
 brew "gh"
