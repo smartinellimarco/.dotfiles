@@ -462,12 +462,12 @@ require('blink.cmp').setup({
   keymap = {
     preset = 'none',
     ['<C-f>'] = { 'accept' },
-    -- chain: menu selection → snippet jump → default keybind
-    ['<C-n>'] = { 'select_next', 'snippet_forward', 'fallback' },
-    ['<C-p>'] = { 'select_prev', 'snippet_backward', 'fallback' },
+    ['<C-n>'] = { 'select_next', 'snippet_forward' },
+    ['<C-p>'] = { 'select_prev', 'snippet_backward' },
     ['<C-u>'] = { 'scroll_documentation_up' },
     ['<C-d>'] = { 'scroll_documentation_down' },
     ['<C-e>'] = { 'cancel' },
+    ['<C-x>'] = { 'show' },
   },
   cmdline = {
     completion = {
