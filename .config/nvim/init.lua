@@ -139,6 +139,21 @@ require('nord').setup({
   styles = {
     comments = { italic = true },
   },
+  on_highlights = function(hl, c)
+    -- Leap: colored letters, no backgrounds.
+    hl.LeapMatch = { fg = c.frost.polar_water, bold = true, nocombine = true }
+    hl.LeapLabel = { fg = c.aurora.yellow, bold = true }
+    hl.LeapLabelPrimary = { fg = c.aurora.green, bold = true, nocombine = true }
+    hl.LeapLabelSecondary =
+      { fg = c.aurora.purple, bold = true, nocombine = true }
+    hl.LeapLabelSelected =
+      { fg = c.aurora.yellow, bold = true, nocombine = true }
+    -- Diagnostic virtual text: drop the colored strip background.
+    hl.DiagnosticVirtualTextError = { fg = c.aurora.red }
+    hl.DiagnosticVirtualTextWarn = { fg = c.aurora.yellow }
+    hl.DiagnosticVirtualTextInfo = { fg = c.frost.ice }
+    hl.DiagnosticVirtualTextHint = { fg = c.frost.artic_water }
+  end,
 })
 vim.cmd.colorscheme('nord')
 
