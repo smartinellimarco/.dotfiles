@@ -38,11 +38,23 @@ end)
 -- See :h 'shortmess' for flag meanings
 vim.opt.shortmess:append('WIsqAacS')
 
--- TODO: still needed?
 vim.diagnostic.config({
   signs = false,
   virtual_text = { prefix = '◦', spacing = 0 },
   float = { border = 'rounded' },
+  update_in_insert = false, -- don't publish new diags while typing
+})
+
+-- Hide diagnostic visuals entirely while in insert mode.
+vim.api.nvim_create_autocmd('InsertEnter', {
+  callback = function()
+    vim.diagnostic.hide()
+  end,
+})
+vim.api.nvim_create_autocmd('InsertLeave', {
+  callback = function()
+    vim.diagnostic.show()
+  end,
 })
 
 vim.api.nvim_create_autocmd('VimEnter', {
