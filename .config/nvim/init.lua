@@ -333,7 +333,11 @@ do
   local actions = require('telescope.actions')
   telescope.setup({
     pickers = {
-      find_files = { hidden = true },
+      find_files = require('telescope.themes').get_dropdown({
+        hidden = true,
+        previewer = false,
+        -- layout_config = { width = 0.65 },
+      }),
       live_grep = { additional_args = { '--fixed-strings' } },
     },
     defaults = {
@@ -342,7 +346,7 @@ do
       layout_config = {
         width = 0.99,
         height = 0.99,
-        preview_width = 0.55,
+        horizontal = { preview_width = 0.55 },
       },
       preview = { treesitter = true },
       default_mappings = {
@@ -362,9 +366,10 @@ do
     },
   })
   telescope.load_extension('fzf')
-  vim.keymap.set('n', '<leader>e', builtin.find_files)
-  vim.keymap.set('n', '<leader>f', builtin.live_grep)
+  vim.keymap.set('n', '<leader>f', builtin.find_files)
+  vim.keymap.set('n', '<leader>/', builtin.live_grep)
   vim.keymap.set('n', '<leader>d', builtin.diagnostics)
+
   -- Replace default qflist-based LSP pickers
   vim.keymap.set('n', 'grr', builtin.lsp_references)
   vim.keymap.set('n', 'gri', builtin.lsp_implementations)
