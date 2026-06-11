@@ -83,6 +83,15 @@ vim.api.nvim_create_autocmd('PackChanged', {
 })
 
 vim.pack.add({
+  -- Filetree
+  {
+    src = 'https://github.com/nvim-neo-tree/neo-tree.nvim',
+    version = vim.version.range('3'),
+  },
+  'https://github.com/nvim-lua/plenary.nvim',
+  'https://github.com/MunifTanjim/nui.nvim',
+  gh('antosha417/nvim-lsp-file-operations'),
+
   -- Colorscheme
   gh('gbprod/nord.nvim'),
 
@@ -313,6 +322,16 @@ do
   })
   vim.keymap.set('n', '<leader>o', oil.open)
 end
+
+require('neo-tree').setup({})
+require('lsp-file-operations').setup()
+vim.keymap.set('n', '<leader>e', function()
+  if vim.bo.filetype == 'neo-tree' then
+    vim.cmd('Neotree close')
+  else
+    vim.cmd('Neotree focus')
+  end
+end)
 
 -- Leap
 vim.keymap.set({ 'n', 'x', 'o' }, 's', '<Plug>(leap)')
