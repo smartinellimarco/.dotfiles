@@ -44,6 +44,7 @@ brew "docker-language-server"
 # Terraform
 brew "terraform"
 brew "terraform-ls"
+brew "helm"
 
 # AWS
 brew "awscli"
