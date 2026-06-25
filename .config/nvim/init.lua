@@ -438,18 +438,34 @@ do
     a = '@assignment',
   }
   for key, capture in pairs(captures) do
-    vim.keymap.set({ 'x', 'o' }, 'a' .. key, with_parser(function()
-      select(capture .. '.outer', 'textobjects')
-    end))
-    vim.keymap.set({ 'x', 'o' }, 'i' .. key, with_parser(function()
-      select(capture .. '.inner', 'textobjects')
-    end))
-    vim.keymap.set({ 'n', 'x', 'o' }, ']' .. key, with_parser(function()
-      move.goto_next_start(capture .. '.outer', 'textobjects')
-    end))
-    vim.keymap.set({ 'n', 'x', 'o' }, '[' .. key, with_parser(function()
-      move.goto_previous_start(capture .. '.outer', 'textobjects')
-    end))
+    vim.keymap.set(
+      { 'x', 'o' },
+      'a' .. key,
+      with_parser(function()
+        select(capture .. '.outer', 'textobjects')
+      end)
+    )
+    vim.keymap.set(
+      { 'x', 'o' },
+      'i' .. key,
+      with_parser(function()
+        select(capture .. '.inner', 'textobjects')
+      end)
+    )
+    vim.keymap.set(
+      { 'n', 'x', 'o' },
+      ']' .. key,
+      with_parser(function()
+        move.goto_next_start(capture .. '.outer', 'textobjects')
+      end)
+    )
+    vim.keymap.set(
+      { 'n', 'x', 'o' },
+      '[' .. key,
+      with_parser(function()
+        move.goto_previous_start(capture .. '.outer', 'textobjects')
+      end)
+    )
   end
 end
 
