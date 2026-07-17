@@ -43,6 +43,9 @@ brew "terraform"
 brew "terraform-ls"
 brew "helm"
 
+# Pulumi
+brew "pulumi"
+
 # AWS
 brew "awscli"
 
