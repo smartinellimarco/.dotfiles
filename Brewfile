@@ -53,6 +53,7 @@ brew "docker-language-server"
 brew "terraform"
 brew "terraform-ls"
 brew "helm"
+brew "helm-ls"
 
 # Pulumi
 brew "pulumi"
@@ -108,7 +109,6 @@ brew "lua-language-server"
 
 # Markdown
 brew "rumdl"
-brew "marksman"
 
 # LaTeX
 cask "mactex"
