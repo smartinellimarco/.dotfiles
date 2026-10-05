@@ -490,6 +490,16 @@ do
     notify_on_error = false,
     formatters_by_ft = {
       lua = { 'stylua' },
+      go = { 'gofumpt' },
+      sh = { 'shfmt' },
+      bash = { 'shfmt' },
+      dockerfile = { 'dockerfmt' },
+      terraform = { 'terraform_fmt' },
+      ['terraform-vars'] = { 'terraform_fmt' },
+      just = { 'just' },
+      markdown = { 'rumdl' },
+      tex = { 'tex-fmt' },
+      yaml = { 'yamlfmt' },
     },
   })
   vim.keymap.set({ 'n', 'x' }, 'gq', function()

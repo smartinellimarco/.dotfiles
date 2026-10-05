@@ -12,6 +12,7 @@ brew "zizmor"
 # zsh
 brew "antidote"
 brew "bash-language-server"
+brew "shfmt"
 
 # Dotfiles
 brew "yadm"
@@ -97,6 +98,7 @@ brew "vscode-langservers-extracted"
 
 # YAML
 brew "yaml-language-server"
+brew "yamlfmt"
 
 # TOML
 brew "tombi"
@@ -111,6 +113,7 @@ brew "marksman"
 # LaTeX
 cask "mactex"
 brew "texlab"
+brew "tex-fmt"
 
 # Just
 brew "just"
