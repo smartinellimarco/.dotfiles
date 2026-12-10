@@ -4986,7 +4986,7 @@ do
     -- The worst diagnostic on line `n`, for the gutter.
     function Lsp.severity_on(d, n)
         local worst
-        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(n), d.buf:eol(n) + 1)) do
+        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(n), d.buf:eol(n))) do
             local severity = mark.data.severity
             if not worst or Lsp.RANK[severity] < Lsp.RANK[worst] then worst = severity end
         end
@@ -4998,7 +4998,7 @@ do
     -- The worst diagnostic on line `n`, as its mark's data.
     function Lsp.worst_on(d, n)
         local worst
-        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(n), d.buf:eol(n) + 1)) do
+        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(n), d.buf:eol(n))) do
             if not worst or Lsp.RANK[mark.data.severity] < Lsp.RANK[worst.severity] then worst = mark.data end
         end
         return worst
@@ -5007,7 +5007,7 @@ do
     -- How many diagnostics `d` has of each severity.
     function Lsp.counts(d)
         local counts = {}
-        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, 0, d.buf:len() + 1)) do
+        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, 0, d.buf:len())) do
             counts[mark.data.severity] = (counts[mark.data.severity] or 0) + 1
         end
         return counts
@@ -5016,12 +5016,10 @@ do
     -- The underlines of line `n`. Diagnostics hide while typing, as with Neovim's
     -- update_in_insert off.
     function Lsp.spans_on(d, n)
-        local bol, eol = d.buf:bol(n), d.buf:eol(n)
         local spans = {}
         if mode == 'insert' then return spans end
-        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, bol, eol + 1)) do
-            local from, to = math.max(mark.from, bol), math.min(math.max(mark.to, mark.from + 1), eol + 1)
-            if from < to then table.insert(spans, { from = from, to = to, style = { underline = true } }) end
+        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(n), d.buf:eol(n))) do
+            table.insert(spans, { from = mark.from, to = mark.to, style = { underline = true } })
         end
         return spans
     end
@@ -5030,7 +5028,7 @@ do
     function Lsp.diagnostic_at(d, pos)
         local line = d.buf:line_at(pos)
         local found
-        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(line), d.buf:eol(line) + 1)) do
+        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(line), d.buf:eol(line))) do
             local under = mark.from <= pos and pos <= mark.to
             if not found or (under and not found.under) or (under == found.under and Lsp.RANK[mark.data.severity] < Lsp.RANK[found.severity]) then
                 found = { severity = mark.data.severity, message = mark.data.message, under = under }
@@ -5044,7 +5042,7 @@ do
     function Lsp.diagnostics_shown(d, pos)
         local line = d.buf:line_at(pos)
         local under, on_line = {}, {}
-        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(line), d.buf:eol(line) + 1)) do
+        for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(line), d.buf:eol(line))) do
             table.insert(on_line, mark)
             if mark.from <= pos and pos <= mark.to then table.insert(under, mark) end
         end
@@ -5069,7 +5067,7 @@ do
     function Lsp.diagnostics(list)
         local found = {}
         for _, d in ipairs(list) do
-            for _, mark in ipairs(d.buf:marks_in(Lsp.ns, 0, d.buf:len() + 1)) do
+            for _, mark in ipairs(d.buf:marks_in(Lsp.ns, 0, d.buf:len())) do
                 table.insert(found, {
                     doc = d,
                     pos = mark.from,
@@ -5084,7 +5082,7 @@ do
 
     -- The next diagnostic after `pos`, or the previous one before it, round the ends.
     function Lsp.next_diagnostic(d, pos, forward)
-        local marks = d.buf:marks_in(Lsp.ns, 0, d.buf:len() + 1)
+        local marks = d.buf:marks_in(Lsp.ns, 0, d.buf:len())
         if #marks == 0 then return nil end
 
         if forward then
@@ -5281,7 +5279,7 @@ do
             for _, client in ipairs(serving(d, 'code-action')) do
                 local server = client.server
                 local diagnostics = gauchito.json.array({})
-                for _, mark in ipairs(d.buf:marks_in(Lsp.ns, from, to + 1)) do
+                for _, mark in ipairs(d.buf:marks_in(Lsp.ns, from, to)) do
                     table.insert(diagnostics, {
                         range = {
                             start = position(d.buf, mark.from, server.encoding),
