@@ -6353,212 +6353,217 @@ operators.yank = {
 local menu = keymap.menu
 
 local function M(name) return { motion = name } end
-local function O(name) return { operator = name } end
+-- The tables that build the keymaps stay in this block: a Lua function holds 200 locals at most,
+-- and the rest of the file needs the room.
+local keymaps, operator_maps
+do
+    local function O(name) return { operator = name } end
 
-local function concat(...)
-    local out = {}
-    for _, list in ipairs({ ... }) do
-        for _, entry in ipairs(list) do
-            table.insert(out, entry)
+    local function concat(...)
+        local out = {}
+        for _, list in ipairs({ ... }) do
+            for _, entry in ipairs(list) do
+                table.insert(out, entry)
+            end
         end
+        return out
     end
-    return out
+
+    local MOTION_KEYS = {
+        { 'h', M('left') },
+        { 'j', M('down') },
+        { 'k', M('up') },
+        { 'l', M('right') },
+        { 'w', M('next_subword_start') },
+        { 'b', M('prev_subword_start') },
+        { 'e', M('next_subword_end') },
+        { 'W', M('next_word_start') },
+        { 'B', M('prev_word_start') },
+        { 'E', M('next_word_end') },
+        { '/', M('search') },
+        { '?', M('rsearch') },
+        { '*', M('search_selection') },
+        { 'n', M('search_next') },
+        { 'N', M('search_prev') },
+        { 'f', M('leap') },
+    }
+
+    -- Helix's match mode: the bracket that pairs with the cursor's, and the objects to select, which
+    -- an operator takes with `i` and `a` straight away.
+    local MATCH = menu('Match', {
+        { 'm', M('matching_bracket') },
+        { 'i', { object = 'inside' } },
+        { 'a', { object = 'around' } },
+    })
+
+    local GOTO_MOTIONS = {
+        { 'g', M('file_start') },
+        { 'e', M('file_end') },
+        { 'h', M('line_start') },
+        { 's', M('first_nonblank') },
+        { 'l', M('line_end') },
+        { 't', M('window_top') },
+        { 'c', M('window_center') },
+        { 'b', M('window_bottom') },
+        { 'j', M('line_down') },
+        { 'k', M('line_up') },
+        { '.', M('last_modification') },
+        { '|', M('column') },
+    }
+
+    local GOTO = menu(
+        'Goto',
+        concat(GOTO_MOTIONS, {
+            { 'f', 'goto_file' },
+            { 'd', 'goto_definition' },
+            { 'D', 'goto_declaration' },
+            { 'y', 'goto_type_definition' },
+            { 'i', 'goto_implementation' },
+            { 'r', 'goto_reference' },
+            { 'a', 'goto_last_accessed_file' },
+            { 'm', 'goto_last_modified_file' },
+            { 'n', 'goto_next_buffer' },
+            { 'p', 'goto_previous_buffer' },
+        })
+    )
+
+    local OBJECTS = {
+        { 'i', { object = 'inside' } },
+        { 'a', { object = 'around' } },
+    }
+
+    local OPERATORS = {
+        { 'd', O('delete') },
+        { 'c', O('change') },
+        { 'y', O('yank') },
+    }
+
+    local VIEW = menu('View', {
+        { 't', 'align_view_top' },
+        { 'c', 'align_view_center' },
+        { 'b', 'align_view_bottom' },
+    })
+
+    local SPACE = menu('Space', {
+        { 'f', 'file_picker' },
+        { 'F', 'file_picker_in_current_buffer_directory' },
+        { 'e', 'file_explorer' },
+        { 'E', 'file_explorer_in_current_buffer_directory' },
+        { 'o', 'oil' },
+        { 'b', 'buffer_picker' },
+        { 'j', 'jumplist_picker' },
+        { 'g', 'changed_file_picker' },
+        { "'", 'last_picker' },
+        { '/', 'global_search' },
+        { '?', 'command_palette' },
+        { 'c', 'toggle_comments' },
+        { 'C', 'toggle_block_comments' },
+        { 'k', 'show_diagnostics' },
+        { 'a', 'code_action' },
+        { 'r', 'rename_symbol' },
+        { 'd', 'diagnostics_picker' },
+        { 'D', 'workspace_diagnostics_picker' },
+        { 's', 'symbol_picker' },
+        { 'S', 'workspace_symbol_picker' },
+        { 'y', 'yank_to_clipboard' },
+        { 'p', 'paste_clipboard_after' },
+        { 'P', 'paste_clipboard_before' },
+    })
+
+    -- i and a insert before and after each selection, and I and A at the start and end of its line, so
+    -- in normal mode, where a selection is one char, they are Vim's.
+    local EVERYWHERE = {
+        { 'g', GOTO },
+        { 'm', MATCH },
+        { 'i', 'insert_mode' },
+        { 'a', 'append_mode' },
+        { 'I', 'insert_at_line_start' },
+        { 'A', 'insert_at_line_end' },
+        { 'z', VIEW },
+        { 'space', SPACE },
+        { ':', 'command_mode' },
+        { '%', 'select_all' },
+        { 'C-c', 'normal_mode' },
+        { 'C-u', 'page_cursor_half_up' },
+        { 'C-d', 'page_cursor_half_down' },
+        { 'x', 'delete_selection' },
+        { '~', 'switch_case' },
+        { '>', 'indent' },
+        { '<', 'unindent' },
+        { 'J', 'join_selections' },
+        { '#', 'toggle_comments' },
+        { 'C-n', 'add_next_match' },
+    }
+
+    local normal = menu(
+        'Normal mode',
+        concat(MOTION_KEYS, OPERATORS, EVERYWHERE, {
+            { 'p', 'paste_after' },
+            { 'P', 'paste_before' },
+            { 'u', 'undo' },
+            { 'U', 'redo' },
+            { 'Q', 'record_macro' },
+            { 'q', 'replay_macro' },
+            { 'o', 'open_below' },
+            { 'O', 'open_above' },
+            { 'v', 'visual_mode' },
+            { 'V', 'visual_line_mode' },
+            { 'C', 'add_cursor_below' },
+            { 'C-o', 'jump_backward' },
+            { 'C-i tab', 'jump_forward' },
+            { 'C-z', 'suspend' },
+            { 'K', 'hover' },
+            { ']', menu('Right bracket', { { 'd', 'goto_next_diag' } }) },
+            { '[', menu('Left bracket', { { 'd', 'goto_prev_diag' } }) },
+        })
+    )
+
+    local visual = menu(
+        'Visual mode',
+        concat(MOTION_KEYS, OPERATORS, EVERYWHERE, {
+            { 'p', 'replace_with_yanked' },
+            { 'o', 'flip_selections' },
+            { 's', 'select_regex' },
+            { 'S', O('surround') },
+            { '&', 'align_selections' },
+            { 'v', 'visual_mode' },
+            { 'V', 'visual_line_mode' },
+        })
+    )
+
+    -- What an operator waits for: a motion, an object, or what `extra` adds, like its own key again
+    -- for the line. After `ys` the line is its text, from the first non-blank to the line break.
+    local function pending_map(extra)
+        local entries = concat(MOTION_KEYS, OBJECTS, {
+            { 'g', menu('Goto', GOTO_MOTIONS) },
+            { 'm', menu('Match', { { 'm', M('matching_bracket') } }) },
+        }, extra)
+        return menu('Operator', entries)
+    end
+
+    operator_maps = {
+        delete = pending_map({ { 'd', { line = true } }, { 's', 'surround_delete' } }),
+        change = pending_map({ { 'c', { line = true } }, { 's', 'surround_change' } }),
+        yank = pending_map({ { 'y', { line = true } }, { 's', O('surround') } }),
+        surround = pending_map({ { 's', { line = 'text' } } }),
+    }
+
+    local insert = menu('Insert mode', {
+        { 'C-c', 'normal_mode' },
+        { 'C-w', 'delete_word_backward' },
+        { 'C-b', 'move_char_back' },
+        { 'C-f', 'move_char_forward' },
+        { 'A-b', 'move_subword_back' },
+        { 'A-f', 'move_subword_forward' },
+        { 'A-B', 'move_word_back' },
+        { 'A-F', 'move_word_forward' },
+        { 'backspace', 'delete_char_backward' },
+        { 'ret', 'insert_newline' },
+        { 'tab', 'insert_tab' },
+    })
+
+    keymaps = { normal = normal, visual = visual, insert = insert }
 end
-
-local MOTION_KEYS = {
-    { 'h', M('left') },
-    { 'j', M('down') },
-    { 'k', M('up') },
-    { 'l', M('right') },
-    { 'w', M('next_subword_start') },
-    { 'b', M('prev_subword_start') },
-    { 'e', M('next_subword_end') },
-    { 'W', M('next_word_start') },
-    { 'B', M('prev_word_start') },
-    { 'E', M('next_word_end') },
-    { '/', M('search') },
-    { '?', M('rsearch') },
-    { '*', M('search_selection') },
-    { 'n', M('search_next') },
-    { 'N', M('search_prev') },
-    { 'f', M('leap') },
-}
-
--- Helix's match mode: the bracket that pairs with the cursor's, and the objects to select, which
--- an operator takes with `i` and `a` straight away.
-local MATCH = menu('Match', {
-    { 'm', M('matching_bracket') },
-    { 'i', { object = 'inside' } },
-    { 'a', { object = 'around' } },
-})
-
-local GOTO_MOTIONS = {
-    { 'g', M('file_start') },
-    { 'e', M('file_end') },
-    { 'h', M('line_start') },
-    { 's', M('first_nonblank') },
-    { 'l', M('line_end') },
-    { 't', M('window_top') },
-    { 'c', M('window_center') },
-    { 'b', M('window_bottom') },
-    { 'j', M('line_down') },
-    { 'k', M('line_up') },
-    { '.', M('last_modification') },
-    { '|', M('column') },
-}
-
-local GOTO = menu(
-    'Goto',
-    concat(GOTO_MOTIONS, {
-        { 'f', 'goto_file' },
-        { 'd', 'goto_definition' },
-        { 'D', 'goto_declaration' },
-        { 'y', 'goto_type_definition' },
-        { 'i', 'goto_implementation' },
-        { 'r', 'goto_reference' },
-        { 'a', 'goto_last_accessed_file' },
-        { 'm', 'goto_last_modified_file' },
-        { 'n', 'goto_next_buffer' },
-        { 'p', 'goto_previous_buffer' },
-    })
-)
-
-local OBJECTS = {
-    { 'i', { object = 'inside' } },
-    { 'a', { object = 'around' } },
-}
-
-local OPERATORS = {
-    { 'd', O('delete') },
-    { 'c', O('change') },
-    { 'y', O('yank') },
-}
-
-local VIEW = menu('View', {
-    { 't', 'align_view_top' },
-    { 'c', 'align_view_center' },
-    { 'b', 'align_view_bottom' },
-})
-
-local SPACE = menu('Space', {
-    { 'f', 'file_picker' },
-    { 'F', 'file_picker_in_current_buffer_directory' },
-    { 'e', 'file_explorer' },
-    { 'E', 'file_explorer_in_current_buffer_directory' },
-    { 'o', 'oil' },
-    { 'b', 'buffer_picker' },
-    { 'j', 'jumplist_picker' },
-    { 'g', 'changed_file_picker' },
-    { "'", 'last_picker' },
-    { '/', 'global_search' },
-    { '?', 'command_palette' },
-    { 'c', 'toggle_comments' },
-    { 'C', 'toggle_block_comments' },
-    { 'k', 'show_diagnostics' },
-    { 'a', 'code_action' },
-    { 'r', 'rename_symbol' },
-    { 'd', 'diagnostics_picker' },
-    { 'D', 'workspace_diagnostics_picker' },
-    { 's', 'symbol_picker' },
-    { 'S', 'workspace_symbol_picker' },
-    { 'y', 'yank_to_clipboard' },
-    { 'p', 'paste_clipboard_after' },
-    { 'P', 'paste_clipboard_before' },
-})
-
--- i and a insert before and after each selection, and I and A at the start and end of its line, so
--- in normal mode, where a selection is one char, they are Vim's.
-local EVERYWHERE = {
-    { 'g', GOTO },
-    { 'm', MATCH },
-    { 'i', 'insert_mode' },
-    { 'a', 'append_mode' },
-    { 'I', 'insert_at_line_start' },
-    { 'A', 'insert_at_line_end' },
-    { 'z', VIEW },
-    { 'space', SPACE },
-    { ':', 'command_mode' },
-    { '%', 'select_all' },
-    { 'C-c', 'normal_mode' },
-    { 'C-u', 'page_cursor_half_up' },
-    { 'C-d', 'page_cursor_half_down' },
-    { 'x', 'delete_selection' },
-    { '~', 'switch_case' },
-    { '>', 'indent' },
-    { '<', 'unindent' },
-    { 'J', 'join_selections' },
-    { '#', 'toggle_comments' },
-    { 'C-n', 'add_next_match' },
-}
-
-local normal = menu(
-    'Normal mode',
-    concat(MOTION_KEYS, OPERATORS, EVERYWHERE, {
-        { 'p', 'paste_after' },
-        { 'P', 'paste_before' },
-        { 'u', 'undo' },
-        { 'U', 'redo' },
-        { 'Q', 'record_macro' },
-        { 'q', 'replay_macro' },
-        { 'o', 'open_below' },
-        { 'O', 'open_above' },
-        { 'v', 'visual_mode' },
-        { 'V', 'visual_line_mode' },
-        { 'C', 'add_cursor_below' },
-        { 'C-o', 'jump_backward' },
-        { 'C-i tab', 'jump_forward' },
-        { 'C-z', 'suspend' },
-        { 'K', 'hover' },
-        { ']', menu('Right bracket', { { 'd', 'goto_next_diag' } }) },
-        { '[', menu('Left bracket', { { 'd', 'goto_prev_diag' } }) },
-    })
-)
-
-local visual = menu(
-    'Visual mode',
-    concat(MOTION_KEYS, OPERATORS, EVERYWHERE, {
-        { 'p', 'replace_with_yanked' },
-        { 'o', 'flip_selections' },
-        { 's', 'select_regex' },
-        { 'S', O('surround') },
-        { '&', 'align_selections' },
-        { 'v', 'visual_mode' },
-        { 'V', 'visual_line_mode' },
-    })
-)
-
--- What an operator waits for: a motion, an object, or what `extra` adds, like its own key again
--- for the line. After `ys` the line is its text, from the first non-blank to the line break.
-local function pending_map(extra)
-    local entries = concat(MOTION_KEYS, OBJECTS, {
-        { 'g', menu('Goto', GOTO_MOTIONS) },
-        { 'm', menu('Match', { { 'm', M('matching_bracket') } }) },
-    }, extra)
-    return menu('Operator', entries)
-end
-
-local operator_maps = {
-    delete = pending_map({ { 'd', { line = true } }, { 's', 'surround_delete' } }),
-    change = pending_map({ { 'c', { line = true } }, { 's', 'surround_change' } }),
-    yank = pending_map({ { 'y', { line = true } }, { 's', O('surround') } }),
-    surround = pending_map({ { 's', { line = 'text' } } }),
-}
-
-local insert = menu('Insert mode', {
-    { 'C-c', 'normal_mode' },
-    { 'C-w', 'delete_word_backward' },
-    { 'C-b', 'move_char_back' },
-    { 'C-f', 'move_char_forward' },
-    { 'A-b', 'move_subword_back' },
-    { 'A-f', 'move_subword_forward' },
-    { 'A-B', 'move_word_back' },
-    { 'A-F', 'move_word_forward' },
-    { 'backspace', 'delete_char_backward' },
-    { 'ret', 'insert_newline' },
-    { 'tab', 'insert_tab' },
-})
-
-local keymaps = { normal = normal, visual = visual, insert = insert }
 
 -- Helix lists the keys of an entry in the order of its KeyCode enum: named keys, then chars.
 local KEY_ORDER = {
@@ -6763,7 +6768,7 @@ command('command_palette', 'Open command palette', function()
             end
         end
     end
-    walk(keymaps[mode] or normal, '')
+    walk(keymaps[mode] or keymaps.normal, '')
 
     local items = {}
     local function add(target, name, doc_text)
@@ -7159,7 +7164,7 @@ local function handle_insert(key)
     if completion.key(key) then return end
 
     local name = keymap.name(key)
-    local entry = insert.map[name]
+    local entry = keymaps.insert.map[name]
 
     if name == 'C-x' then
         completion.update(true)
