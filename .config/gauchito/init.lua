@@ -1711,21 +1711,19 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Registers
 
--- `*` is the system clipboard, and `"` is it too, as Vim's clipboard=unnamedplus. `"` keeps a value
--- per selection while the clipboard still holds them joined, as Helix's clipboard provider does.
+-- `*` is the system clipboard.
 local function read_register(name)
     if name == '*' then return { gauchito.clipboard.get() } end
-    local kept = registers[name] or {}
-    if name ~= '"' then return kept end
-    local text = gauchito.clipboard.get()
-    if not text or text == table.concat(kept, doc.newline) then return kept end
-    return { text }
+    return registers[name] or {}
 end
 
 local function write_register(name, values)
     if doc.dir then Oil.remember(values) end
-    if name == '*' or name == '"' then gauchito.clipboard.set(table.concat(values, doc.newline)) end
-    if name ~= '*' then registers[name] = values end
+    if name == '*' then
+        gauchito.clipboard.set(table.concat(values, doc.newline))
+        return
+    end
+    registers[name] = values
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -3004,6 +3002,9 @@ end
 
 command('paste_after', 'Paste after selection', function(cx) paste(cx, false, read_register('"')) end)
 command('paste_before', 'Paste before selection', function(cx) paste(cx, true, read_register('"')) end)
+command('yank_to_clipboard', 'Yank selections to clipboard', function() yank_to('*') end)
+command('paste_clipboard_after', 'Paste clipboard after selection', function(cx) paste(cx, false, read_register('*')) end)
+command('paste_clipboard_before', 'Paste clipboard before selection', function(cx) paste(cx, true, read_register('*')) end)
 
 command('replace_with_yanked', 'Replace selections with yanked text', function(cx)
     local values = read_register('"')
@@ -6362,6 +6363,9 @@ local SPACE = menu('Space', {
     { 'D', 'workspace_diagnostics_picker' },
     { 's', 'symbol_picker' },
     { 'S', 'workspace_symbol_picker' },
+    { 'y', 'yank_to_clipboard' },
+    { 'p', 'paste_clipboard_after' },
+    { 'P', 'paste_clipboard_before' },
 })
 
 -- i and a insert before and after each selection, and I and A at the start and end of its line, so
