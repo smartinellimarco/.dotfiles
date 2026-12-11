@@ -1055,6 +1055,18 @@ end
 -- Pairs and text objects, by position. They walk the buffer from the cursor and stop at what they
 -- find, so they cost the distance to it and never the size of the file. Each answers bytes, or nil
 -- when there is nothing there.
+-- Words and subwords, for the motions and the text objects alike.
+local Word = {}
+
+-- Where a subword ends inside a run of letters and digits: between `a` and the grapheme after it,
+-- `b`, where a lowercase letter meets an uppercase one, as in `fooBar`, and where an acronym meets
+-- a word, as in `HTTPServer`. Case is ASCII only: Lua has no Unicode case.
+function Word.breaks(buf, a, b)
+    if not buf:char(b):match('^%u$') then return false end
+    if buf:char(a):match('^%l$') then return true end
+    return buf:char(a):match('^%u$') ~= nil and buf:char(buf:right(b)):match('^%l$') ~= nil
+end
+
 local TextObject = {}
 do
     -- Brackets that nest, Helix's BRACKETS (helix-core/src/match_brackets.rs); `matching` and
@@ -1232,10 +1244,6 @@ do
         return s, e
     end
 
-    local function lower_then_upper(buf, left, right)
-        return buf:char(left):match('^%l$') ~= nil and buf:char(right):match('^%u$') ~= nil
-    end
-
     local function in_subword(buf, at)
         return buf:char_class(at, TextObject.word_chars) == 'word' and buf:char(at) ~= '_'
     end
@@ -1246,10 +1254,10 @@ do
         if not in_subword(buf, pos) then return nil end
 
         local s, e = pos, buf:right(pos)
-        while s > 0 and in_subword(buf, buf:left(s)) and not lower_then_upper(buf, buf:left(s), s) do
+        while s > 0 and in_subword(buf, buf:left(s)) and not Word.breaks(buf, buf:left(s), s) do
             s = buf:left(s)
         end
-        while e < buf:len() and in_subword(buf, e) and not lower_then_upper(buf, buf:left(e), e) do
+        while e < buf:len() and in_subword(buf, e) and not Word.breaks(buf, buf:left(e), e) do
             e = buf:right(e)
         end
 
@@ -2451,11 +2459,10 @@ end
 
 ---------------------------------------------------------------------------------------------------
 -- Word motions, as Vim's. A word is a run of one class of chars, letters and digits or punctuation,
--- and a subword also ends at `_` and where a lowercase letter meets an uppercase one, so
--- `fooBar_baz` is three; between them, blanks, where a subword counts `_` too. An empty line is a
--- word of its own, as in Vim. Case is ASCII only: Lua has no Unicode case.
+-- and a subword also ends at `_` and where `Word.breaks` says, so `fooBar_baz` is three and
+-- `HTTPServer` two; between them, blanks, where a subword counts `_` too. An empty line is a word
+-- of its own, as in Vim.
 
-local Word = {}
 do
     function Word.is_space(class) return class == 'whitespace' or class == 'eol' end
 
@@ -2472,8 +2479,7 @@ do
         if class ~= buf:char_class(b, WORD) then return false end
         if not sub or class ~= 'word' then return true end
         if (buf:char(a) == '_') ~= (buf:char(b) == '_') then return false end
-        local lower_then_upper = buf:char(a):match('^%l$') and buf:char(b):match('^%u$')
-        return not lower_then_upper
+        return not Word.breaks(buf, a, b)
     end
 
     -- The start of the word after `pos`: out of the one it is in, then past the blanks.
@@ -2506,6 +2512,15 @@ do
         end
         while pos > 0 and not is_blank(buf, pos, sub) and joined(buf, buf:left(pos), pos, sub) do
             pos = buf:left(pos)
+        end
+
+        return pos
+    end
+
+    -- The last char of the word `pos` is in.
+    function Word.last(buf, pos, sub)
+        while buf:right(pos) < buf:len() and joined(buf, pos, buf:right(pos), sub) do
+            pos = buf:right(pos)
         end
 
         return pos
@@ -2610,6 +2625,18 @@ word_motion('next_subword_end', 'Move to end of next subword', 'inclusive', Word
 word_motion('next_word_start', 'Move to start of next word', 'exclusive', Word.next_start, false)
 word_motion('prev_word_start', 'Move to start of previous word', 'exclusive', Word.prev_start, false)
 word_motion('next_word_end', 'Move to end of next word', 'inclusive', Word.next_end, false)
+
+-- What a word motion covers under an operator: the rest of the word under the cursor, which may
+-- be its only char, and with a count the words after it.
+for name, sub in pairs({ subword_rest = true, word_rest = false }) do
+    motion(name, 'To the end of this ' .. (sub and 'subword' or 'word'), 'inclusive', function(buf, c, cx)
+        c = Word.last(buf, c, sub)
+        for _ = 2, cx.count do
+            c = Word.next_end(buf, c, sub)
+        end
+        return c
+    end)
+end
 
 motion('file_start', 'Goto line number <n> else file start', 'linewise', function(buf, _, cx)
     if not cx.has_count then return 0 end
@@ -6951,7 +6978,7 @@ end
 
 -- Under an operator a word motion takes the word under the cursor and never the blanks after it,
 -- so `dw`, `cw` and `yw` agree, as Vim's `cw` does; from a blank it takes the blanks.
-local TO_WORD_END = { next_subword_start = 'next_subword_end', next_word_start = 'next_word_end' }
+local TO_WORD_END = { next_subword_start = 'subword_rest', next_word_start = 'word_rest' }
 
 -- The text a target covers from cursor `c`, as a forward range, or nil when it covers nothing.
 local function covered(buf, c, target, cx, i)
