@@ -1711,19 +1711,21 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Registers
 
--- `*` is the system clipboard.
+-- `*` is the system clipboard, and `"` is it too, as Vim's clipboard=unnamedplus. `"` keeps a value
+-- per selection while the clipboard still holds them joined, as Helix's clipboard provider does.
 local function read_register(name)
     if name == '*' then return { gauchito.clipboard.get() } end
-    return registers[name] or {}
+    local kept = registers[name] or {}
+    if name ~= '"' then return kept end
+    local text = gauchito.clipboard.get()
+    if not text or text == table.concat(kept, doc.newline) then return kept end
+    return { text }
 end
 
 local function write_register(name, values)
     if doc.dir then Oil.remember(values) end
-    if name == '*' then
-        gauchito.clipboard.set(table.concat(values, doc.newline))
-        return
-    end
-    registers[name] = values
+    if name == '*' or name == '"' then gauchito.clipboard.set(table.concat(values, doc.newline)) end
+    if name ~= '*' then registers[name] = values end
 end
 
 ---------------------------------------------------------------------------------------------------
