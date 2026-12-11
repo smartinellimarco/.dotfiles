@@ -279,6 +279,9 @@ do
                 total = 0,
                 listed = opts.items ~= nil,
                 search = opts.search,
+                live = opts.live,
+                stream = opts.stream,
+                each = opts.each,
                 columns = opts.columns,
             },
             Picker
@@ -293,37 +296,45 @@ do
                 p.widths[i] = gauchito.width(column.name)
             end
         end
-        if not p.search then p.matcher = Picker.matcher(p.items, opts.paths) end
+        if not p.search and not p.live then p.matcher = Picker.matcher(p.items, opts.paths) end
         p:filter()
-        if opts.stream then p:fill(opts.stream, opts.each) end
+        if p.stream and not p.live then p:fill(function(found) p.stream(found) end) end
         return p
     end
 
     -- Fills the picker in the background: `stream` sends lists into a channel as it finds them, and
-    -- `each` turns a list into items, which reach the main loop as events.
-    function Picker:fill(stream, each)
+    -- `each` turns a list into items, which reach the main loop as events. An event names the
+    -- coroutine that read it, so what a search that was replaced had posted is dropped.
+    function Picker:fill(stream)
         local found = gauchito.channel()
+        local reading
         self.finding = coroutine.create(function()
             stream(found)
             coroutine.yield({ 'close', found })
         end)
-        self.reading = coroutine.create(function()
+        reading = coroutine.create(function()
             while true do
                 local list = coroutine.yield({ 'recv', found })
                 if not list then return end
-                coroutine.yield({ 'post', { kind = 'filled', picker = self, items = each(list) } })
+                coroutine.yield({ 'post', { kind = 'filled', reading = reading, items = self.each(list) } })
             end
         end)
+        self.reading = reading
         coroutine.yield(self.finding)
         coroutine.yield(self.reading)
     end
 
-    -- More items for the list. The cursor stays on its row while they come in.
+    -- More items for the list. The cursor stays on its row while they come in. A live picker shows
+    -- them as they are: its query was the search.
     function Picker:add(items)
         local labels = {}
         for i, item in ipairs(items) do
             table.insert(self.items, item)
             labels[i] = item.label
+        end
+        if self.live then
+            self.matches, self.total = self.items, #self.items
+            return
         end
         self.matcher:add(labels)
         local cursor = self.cursor
@@ -341,6 +352,14 @@ do
 
     function Picker:filter()
         self.cursor = 1
+        if self.live then
+            -- The query is the search: the last one stops and the list starts over.
+            self:stop()
+            self.items, self.matches, self.positions, self.total = {}, {}, {}, 0
+            local query = self.query.text
+            if query ~= '' then self:fill(function(found) self.stream(found, query) end) end
+            return
+        end
         if self.search then
             -- In the background, so typing never waits on it, and a new query cancels the last one.
             self:stop()
@@ -2347,7 +2366,7 @@ local function next_event(mouse)
                 render()
             end
         elseif event.kind == 'filled' then
-            if event.picker == picking then
+            if picking and event.reading == picking.reading then
                 picking:add(event.items)
                 render()
             end
@@ -6241,19 +6260,23 @@ end)
 
 command('global_search', 'Global search in workspace folder', function()
     picker({
-        -- The query is the regex, searched again on every change, like Helix.
-        search = function(regex)
-            if regex == '' then return {} end
-            local lines = coroutine.yield({
+        -- The query is the regex, searched again on every change, like Helix, and the lines show as
+        -- the search finds them.
+        live = true,
+        stream = function(found, regex)
+            coroutine.yield({
                 'grep',
                 cwd,
                 regex:find('%u') and regex or '(?i)' .. regex,
                 ignore = true,
                 exclude = { '.git' },
                 skip_binary = true,
+                into = found,
             })
+        end,
+        each = function(lines)
             local items = {}
-            for _, l in ipairs(lines or {}) do
+            for _, l in ipairs(lines) do
                 local label = l.path .. ':' .. (l.line + 1) .. ': ' .. l.text:gsub('^%s+', '')
                 table.insert(items, { label = label, path = l.path, line = l.line })
             end
