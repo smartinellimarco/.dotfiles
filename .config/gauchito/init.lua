@@ -274,6 +274,9 @@ do
             {
                 query = Line.new(),
                 items = opts.items or {},
+                matches = {},
+                positions = {},
+                total = 0,
                 listed = opts.items ~= nil,
                 search = opts.search,
                 columns = opts.columns,
@@ -306,11 +309,13 @@ do
     function Picker:filter()
         self.cursor = 1
         if self.search then
-            local found = self.search(self.query.text)
-            -- A search over a list that was given keeps the list: it is what the picker counts and
-            -- a popup sizes itself by.
-            if not self.listed then self.items = found end
-            self.matches, self.positions, self.total = found, {}, #found
+            -- In the background, so typing never waits on it, and a new query cancels the last one.
+            self:stop()
+            local query = self.query.text
+            self.job = coroutine.create(function()
+                coroutine.yield({ 'post', { kind = 'found', picker = self, found = self.search(query) } })
+            end)
+            coroutine.yield(self.job)
             return
         end
         local hits, total = coroutine.yield({ 'match', self.matcher, self.query.text, LIMIT })
@@ -319,6 +324,19 @@ do
             self.matches[i] = self.items[hit.index]
             self.positions[i] = hit.positions
         end
+    end
+
+    -- What the search in the background found. A search over a list that was given keeps the list:
+    -- it is what the picker counts and a popup sizes itself by.
+    function Picker:found(found)
+        self.job = nil
+        if not self.listed then self.items = found end
+        self.matches, self.positions, self.total = found, {}, #found
+    end
+
+    function Picker:stop()
+        if self.job then coroutine.yield({ 'cancel', self.job }) end
+        self.job = nil
     end
 
     function Picker:move(to)
@@ -2285,6 +2303,11 @@ local function next_event(mouse)
             render()
         elseif event.kind == 'mouse' and mouse and event.action ~= 'move' then
             return event
+        elseif event.kind == 'found' then
+            if event.picker == picking then
+                picking:found(event.found)
+                render()
+            end
         elseif event.kind == 'paste' then
             if prompting then
                 prompting:paste(event.text)
@@ -2336,9 +2359,11 @@ local function picker(opts)
         local key = next_key()
         local done, item = p:feed(key)
         if done == 'cancel' or quit then
+            p:stop()
             picking = nil
             return
         elseif done == 'accept' then
+            p:stop()
             picking = nil
             if item then opts.accept(item) end
             return
