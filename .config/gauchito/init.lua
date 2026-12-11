@@ -4210,22 +4210,21 @@ command('insert_newline', 'Insert newline char', function()
     set(out, primary)
 end)
 
-local function step_insert(forward)
+local function step_insert(step)
     return function()
         local buf = doc.buf
         each(function(r)
-            local c = cursor(buf, r)
-            if forward then
-                c = buf:right(c)
-            else
-                c = buf:left(c)
-            end
+            local c = step(buf, cursor(buf, r))
             return range(c, c)
         end)
     end
 end
-command('move_char_back', 'Move back a char', step_insert(false))
-command('move_char_forward', 'Move forward a char', step_insert(true))
+command('move_char_back', 'Move back a char', step_insert(function(buf, c) return buf:left(c) end))
+command('move_char_forward', 'Move forward a char', step_insert(function(buf, c) return buf:right(c) end))
+command('move_subword_back', 'Move back a subword', step_insert(function(buf, c) return Word.prev_start(buf, c, true) end))
+command('move_subword_forward', 'Move forward a subword', step_insert(function(buf, c) return Word.next_start(buf, c, true) end))
+command('move_word_back', 'Move back a word', step_insert(function(buf, c) return Word.prev_start(buf, c, false) end))
+command('move_word_forward', 'Move forward a word', step_insert(function(buf, c) return Word.next_start(buf, c, false) end))
 
 command('insert_tab', 'Insert tab char', function()
     insert_text(function() return doc.unit end)
@@ -6458,6 +6457,10 @@ local insert = menu('Insert mode', {
     { 'C-w', 'delete_word_backward' },
     { 'C-b', 'move_char_back' },
     { 'C-f', 'move_char_forward' },
+    { 'A-b', 'move_subword_back' },
+    { 'A-f', 'move_subword_forward' },
+    { 'A-B', 'move_word_back' },
+    { 'A-F', 'move_word_forward' },
     { 'backspace', 'delete_char_backward' },
     { 'ret', 'insert_newline' },
     { 'tab', 'insert_tab' },
