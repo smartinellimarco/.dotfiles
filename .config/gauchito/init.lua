@@ -227,7 +227,10 @@ do
     Prompt.__index = Prompt
 
     function Prompt.new(opts)
-        return setmetatable({ label = opts.label or '', line = Line.new(opts.text), change = opts.change }, Prompt)
+        return setmetatable(
+            { label = opts.label or '', line = Line.new(opts.text), change = opts.change, at = opts.at },
+            Prompt
+        )
     end
 
     function Prompt:feed(key)
@@ -2204,12 +2207,23 @@ local function draw_picker(f, h)
     return cx + 1, cy + 1
 end
 
--- On the last row.
-local function draw_prompt(f)
-    local y = f.h - 1
-    local cx = prompting:draw(f:region(0, y, f.w, 1))
+-- On the last row, where the text it speaks of stays in view; or, with `at`, in a box: by the
+-- cursor at `cx`, `cy` for 'cursor', under it when it fits, and at the top center for 'center'.
+local function draw_prompt(f, cx, cy)
+    local p = prompting
+    if not p.at then
+        local y = f.h - 1
+        return p:draw(f:region(0, y, f.w, 1)), y
+    end
 
-    return cx, y
+    local w = math.min(math.max(width(p.label .. p.line.text) + 4, 32), f.w)
+    local x, y = (f.w - w) // 2, 1
+    if p.at == 'cursor' and cx then
+        x = math.max(math.min(cx, f.w - w), 0)
+        y = cy + 4 <= f.h and cy + 1 or math.max(cy - 3, 0)
+    end
+
+    return x + 1 + p:draw(ui.box(f:region(x, y, w, 3))), y + 1
 end
 
 -- The file tree on the left, as nvim-tree draws it: folders first, an open folder's entries under
@@ -2276,7 +2290,7 @@ local function render()
     local primary = cursor(d.buf, d.sel.ranges[d.sel.primary])
 
     local bar = f.h - 1
-    if prompting then bar = f.h - 2 end
+    if prompting and not prompting.at then bar = f.h - 2 end
 
     text_left = gutter
     screen.width, screen.height = math.max(f.w - gutter, 1), math.max(bar, 1)
@@ -2317,7 +2331,7 @@ local function render()
         shape = 'bar'
     end
     if prompting then
-        cx, cy = draw_prompt(f)
+        cx, cy = draw_prompt(f, cx, cy)
         shape = 'bar'
     end
     if cx then f:cursor(cx, cy, shape) end
@@ -2405,7 +2419,7 @@ local function next_char() return char_of(next_key()) end
 
 local function prompt(label, opts)
     opts = opts or {}
-    local p = Prompt.new({ label = label, text = opts.text, change = opts.change })
+    local p = Prompt.new({ label = label, text = opts.text, change = opts.change, at = opts.at })
     prompting = p
     while true do
         local done = p:feed(next_key())
@@ -6681,7 +6695,7 @@ local EDITOR_COMMANDS = {
     {
         'write as',
         function()
-            local path = prompt('write as: ')
+            local path = prompt('write as: ', { at = 'center' })
             if path and path ~= '' then write_current(false, path) end
         end,
     },
@@ -6811,7 +6825,7 @@ command('code_action', 'Perform code action', function()
 end)
 
 command('rename_symbol', 'Rename symbol', function()
-    local name = prompt('rename-to: ')
+    local name = prompt('rename-to: ', { at = 'cursor' })
     if name and name ~= '' then Lsp.rename(doc, name) end
 end)
 
