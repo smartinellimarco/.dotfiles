@@ -312,10 +312,12 @@ do
             -- In the background, so typing never waits on it, and a new query cancels the last one.
             self:stop()
             local query = self.query.text
-            self.job = coroutine.create(function()
-                coroutine.yield({ 'post', { kind = 'found', picker = self, found = self.search(query) } })
+            local job
+            job = coroutine.create(function()
+                coroutine.yield({ 'post', { kind = 'found', job = job, found = self.search(query) } })
             end)
-            coroutine.yield(self.job)
+            self.job = job
+            coroutine.yield(job)
             return
         end
         local hits, total = coroutine.yield({ 'match', self.matcher, self.query.text, LIMIT })
@@ -2304,7 +2306,8 @@ local function next_event(mouse)
         elseif event.kind == 'mouse' and mouse and event.action ~= 'move' then
             return event
         elseif event.kind == 'found' then
-            if event.picker == picking then
+            -- A search that was replaced may have posted already: only the current one counts.
+            if picking and event.job == picking.job then
                 picking:found(event.found)
                 render()
             end
