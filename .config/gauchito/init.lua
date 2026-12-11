@@ -303,7 +303,7 @@ do
         for i, item in ipairs(items) do
             labels[i] = item.label
         end
-        return gauchito.matcher.new(labels, { paths = paths })
+        return gauchito.matcher(labels, { paths = paths })
     end
 
     function Picker:filter()
@@ -433,7 +433,7 @@ do
     History.__index = History
 
     function History.new(buf, sel)
-        return setmetatable({ buf = buf, sel = sel, nodes = { {} }, at = 1, saved = 1, ns = gauchito.ns() }, History)
+        return setmetatable({ buf = buf, sel = sel, nodes = { {} }, at = 1, saved = 1, ns = gauchito.namespace() }, History)
     end
 
     -- Remembers this point as the one on disk. Going back to it isn't a change.
@@ -503,7 +503,7 @@ do
         if first then self.open = { before = self.sel.ranges, primary = self.sel.primary, versions = {} } end
         local splices = {}
         for i, c in ipairs(changes) do
-            splices[i] = gauchito.splice.new(c[1], c[2], c[3])
+            splices[i] = gauchito.splice(c[1], c[2], c[3])
         end
         local before, primary, v0 = by and by.ranges, by and by.primary, self.buf.version
         local v, edits = self.buf:apply(splices)
@@ -843,7 +843,7 @@ do
             soft = opts.soft or {},
             text_width = opts.text_width or 80,
             left = 0,
-            ns = gauchito.ns(),
+            ns = gauchito.namespace(),
             cache = {},
         }, View):set_top(0, 1)
     end
@@ -1255,7 +1255,7 @@ do
         local buf, stamp = coroutine.yield({ 'read', path, buffer = true })
         if not buf then
             if stamp ~= 'missing' then return nil, stamp end
-            buf, stamp = gauchito.buf.new(opts and opts.empty), false
+            buf, stamp = gauchito.buffer(opts and opts.empty), false
         end
         return setmetatable({ path = path, buf = buf, stamp = stamp, saved = buf.version }, File)
     end
@@ -1312,12 +1312,12 @@ local cwd, cwd_name = '.', '.'
 -- it equals #list at the head. 30 is JUMP_LIST_CAPACITY.
 local jumplist = { list = {}, current = 0, capacity = 30 }
 -- Jumps are marks, so they stay on their text through any edit.
-local JUMPS = gauchito.ns()
+local JUMPS = gauchito.namespace()
 -- Oil's folders as buffers. Each entry's name carries a mark of `ns`, and `origins` keeps which
 -- entries a register holds, by the register's values.
-local Oil = { ns = gauchito.ns(), origins = setmetatable({}, { __mode = 'k' }) }
+local Oil = { ns = gauchito.namespace(), origins = setmetatable({}, { __mode = 'k' }) }
 -- Language servers by name and root, and the diagnostics they publish as marks of `ns`.
-local Lsp = { servers = {}, ns = gauchito.ns() }
+local Lsp = { servers = {}, ns = gauchito.namespace() }
 local screen = { width = 80, height = 22 }
 -- Where the text starts on screen, past the gutter, for the mouse.
 local text_left = 0
@@ -1563,7 +1563,7 @@ local function new_doc(file)
     local d = {
         file = file,
         buf = buf,
-        sel = gauchito.selection.new(buf),
+        sel = gauchito.selection(buf),
         name = path and relative(path) or '[scratch]',
     }
     d.history = History.new(d.buf, d.sel)
@@ -1642,7 +1642,7 @@ local function close_doc(d)
     end
 
     doc = nil
-    focus(last or new_doc(File.new(gauchito.buf.new('\n'))))
+    focus(last or new_doc(File.new(gauchito.buffer('\n'))))
 end
 
 local function modified(d) return d.history:modified() end
@@ -2160,7 +2160,7 @@ end
 -- the keys of any buffer. `q`, esc or C-c closes it.
 function Lsp.enter(shown)
     local under = doc
-    local d = new_doc(File.new(gauchito.buf.new(table.concat(shown, '\n'))))
+    local d = new_doc(File.new(gauchito.buffer(table.concat(shown, '\n'))))
     d.name = '[popup]'
     d.float = { under = under, size = { width = 1, height = 1 } }
     d.view = View.new(d.buf, { size = d.float.size, tab_width = d.tw })
@@ -4023,7 +4023,7 @@ do
         for i, item in ipairs(items) do
             labels[i] = item.filter or item.label
         end
-        return gauchito.matcher.new(labels)
+        return gauchito.matcher(labels)
     end
 
     local function refilter()
@@ -4420,7 +4420,7 @@ do
         ms = ms or server.timeout
         server.next_id = server.next_id + 1
         local id = server.next_id
-        local answer = gauchito.chan()
+        local answer = gauchito.channel()
         server.pending[id] = answer
         if job then job.id = id end
 
@@ -5050,7 +5050,11 @@ do
         local spans = {}
         if mode == 'insert' then return spans end
         for _, mark in ipairs(d.buf:marks_in(Lsp.ns, d.buf:bol(n), d.buf:eol(n))) do
-            table.insert(spans, { from = mark.from, to = mark.to, style = { underline = true } })
+            if mark.from == mark.to then
+                table.insert(spans, { at = mark.from, style = { underline = true } })
+            else
+                table.insert(spans, { from = mark.from, to = mark.to, style = { underline = true } })
+            end
         end
         return spans
     end
@@ -5760,7 +5764,7 @@ do
         local names, err = list(dir)
         if not names then return nil, err end
 
-        local d = new_doc(File.new(gauchito.buf.new('\n')))
+        local d = new_doc(File.new(gauchito.buffer('\n')))
         d.dir, d.name = dir, dir .. '/'
         fill(d, names)
         coroutine.yield(coroutine.create(function() watch(d) end))
@@ -7171,7 +7175,7 @@ return function()
             fail(err)
         end
     end
-    if #docs == 0 then new_doc(File.new(gauchito.buf.new('\n'))) end
+    if #docs == 0 then new_doc(File.new(gauchito.buffer('\n'))) end
     focus(docs[1])
     jumplist.push()
     jumplist.current = 0
