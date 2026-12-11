@@ -2452,6 +2452,7 @@ do
         local class = buf:char_class(a, WORD)
         if class ~= buf:char_class(b, WORD) then return false end
         if not sub or class ~= 'word' then return true end
+        if (buf:char(a) == '_') ~= (buf:char(b) == '_') then return false end
         local lower_then_upper = buf:char(a):match('^%l$') and buf:char(b):match('^%u$')
         return not lower_then_upper
     end
