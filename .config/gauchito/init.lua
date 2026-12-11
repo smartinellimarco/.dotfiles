@@ -4337,14 +4337,15 @@ command('delete_char_backward', 'Delete previous char', function()
     end
     edit(changes)
 end)
-command('delete_word_backward', 'Delete previous word', function()
+command('delete_word_backward', 'Delete previous subword', function()
     local buf = doc.buf
     local changes = {}
     for i, r in ipairs(doc.sel.ranges) do
         local c = cursor(buf, r)
         local bol = buf:bol(buf:line_at(c))
-        -- As Vim: a word back, never past the start of the line; at the start, only the line break.
-        local start = math.max(Word.prev_start(buf, c, false), bol)
+        -- A subword back, as `b`, never past the start of the line; at the start, only the line
+        -- break.
+        local start = math.max(Word.prev_start(buf, c, true), bol)
         if c == bol then start = buf:left(c) end
         changes[i] = { start, c, '' }
     end
@@ -6977,8 +6978,13 @@ local function select_object(inside)
 end
 
 -- Under an operator a word motion takes the word under the cursor and never the blanks after it,
--- so `dw`, `cw` and `yw` agree, as Vim's `cw` does; from a blank it takes the blanks.
-local TO_WORD_END = { next_subword_start = 'subword_rest', next_word_start = 'word_rest' }
+-- so `dw`, `cw`, `yw` and `de` agree, as Vim's `cw` does; from a blank it takes the blanks.
+local TO_WORD_END = {
+    next_subword_start = 'subword_rest',
+    next_subword_end = 'subword_rest',
+    next_word_start = 'word_rest',
+    next_word_end = 'word_rest',
+}
 
 -- The text a target covers from cursor `c`, as a forward range, or nil when it covers nothing.
 local function covered(buf, c, target, cx, i)
