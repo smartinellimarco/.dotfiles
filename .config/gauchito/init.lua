@@ -295,7 +295,40 @@ do
         end
         if not p.search then p.matcher = Picker.matcher(p.items, opts.paths) end
         p:filter()
+        if opts.stream then p:fill(opts.stream, opts.each) end
         return p
+    end
+
+    -- Fills the picker in the background: `stream` sends lists into a channel as it finds them, and
+    -- `each` turns a list into items, which reach the main loop as events.
+    function Picker:fill(stream, each)
+        local found = gauchito.channel()
+        self.finding = coroutine.create(function()
+            stream(found)
+            coroutine.yield({ 'close', found })
+        end)
+        self.reading = coroutine.create(function()
+            while true do
+                local list = coroutine.yield({ 'recv', found })
+                if not list then return end
+                coroutine.yield({ 'post', { kind = 'filled', picker = self, items = each(list) } })
+            end
+        end)
+        coroutine.yield(self.finding)
+        coroutine.yield(self.reading)
+    end
+
+    -- More items for the list. The cursor stays on its row while they come in.
+    function Picker:add(items)
+        local labels = {}
+        for i, item in ipairs(items) do
+            table.insert(self.items, item)
+            labels[i] = item.label
+        end
+        self.matcher:add(labels)
+        local cursor = self.cursor
+        self:filter()
+        self.cursor = math.max(1, math.min(cursor, #self.matches))
     end
 
     function Picker.matcher(items, paths)
@@ -337,8 +370,10 @@ do
     end
 
     function Picker:stop()
-        if self.job then coroutine.yield({ 'cancel', self.job }) end
-        self.job = nil
+        for _, name in ipairs({ 'job', 'finding', 'reading' }) do
+            if self[name] then coroutine.yield({ 'cancel', self[name] }) end
+            self[name] = nil
+        end
     end
 
     function Picker:move(to)
@@ -2309,6 +2344,11 @@ local function next_event(mouse)
             -- A search that was replaced may have posted already: only the current one counts.
             if picking and event.job == picking.job then
                 picking:found(event.found)
+                render()
+            end
+        elseif event.kind == 'filled' then
+            if event.picker == picking then
+                picking:add(event.items)
                 render()
             end
         elseif event.kind == 'paste' then
@@ -5613,23 +5653,23 @@ do
     end
 end
 
-local function list_files(dir)
-    local files = {}
-    for _, path in ipairs(coroutine.yield({ 'walk', dir, ignore = true, exclude = { '.git' } }) or {}) do
-        if path:sub(-1) ~= '/' then table.insert(files, path) end
-    end
-    return files
-end
-
+-- The list fills in as the walk finds the files, so a big folder shows its first ones at once.
 local function file_picker(dir)
-    local items = {}
-    for _, path in ipairs(list_files(dir)) do
-        local full = dir == '.' and path or dir .. '/' .. path
-        table.insert(items, { label = path, path = full })
-    end
     picker({
-        items = items,
+        items = {},
         paths = true,
+        stream = function(found)
+            coroutine.yield({ 'walk', dir, ignore = true, exclude = { '.git' }, into = found })
+        end,
+        each = function(paths)
+            local items = {}
+            for _, path in ipairs(paths) do
+                if path:sub(-1) ~= '/' then
+                    table.insert(items, { label = path, path = dir == '.' and path or dir .. '/' .. path })
+                end
+            end
+            return items
+        end,
         preview = function(item) return file_preview(item.path) end,
         accept = function(item) open_at(item.path) end,
     })
