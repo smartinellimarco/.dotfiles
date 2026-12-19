@@ -8,9 +8,6 @@ cask "ghostty@tip"
 brew "bash-language-server"
 brew "shfmt"
 
-# Editor
-brew "helix", args: ["HEAD"]
-
 # CLI
 brew "jq"
 brew "yq"
