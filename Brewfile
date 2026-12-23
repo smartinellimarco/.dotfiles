@@ -20,6 +20,7 @@ brew "mq"
 brew "tree"
 brew "watch"
 brew "procs"
+cask "claude-code"
 
 # TODO: yaak/nexus?
 
