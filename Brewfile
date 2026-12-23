@@ -1,5 +1,6 @@
 # Taps
 tap "hashicorp/tap", trusted: true
+tap "smartinellimarco/tap", trusted: true
 
 # Shell
 brew "yadm"
@@ -7,6 +8,9 @@ brew "antidote"
 cask "ghostty@tip"
 brew "bash-language-server"
 brew "shfmt"
+
+# Editor
+brew "smartinellimarco/tap/gauchito"
 
 # CLI
 brew "jq"
